@@ -6,12 +6,11 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.scripts.json",
     "start": "node dist/server.js",
-    "test": "tsx --test test/permissions.test.ts test/admin-role.test.ts test/authorization.test.ts test/account-workflow.test.ts test/ai.test.ts",
+    "test": "tsx --test test/app.test.ts test/permissions.test.ts test/admin-role.test.ts test/authorization.test.ts test/account-workflow.test.ts test/ai.test.ts",
     "admin:bootstrap": "tsx scripts/bootstrap-admin.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
-    "cors": "^2.8.6",
     "dotenv": "^16.6.1",
     "express": "^4.22.3",
     "express-rate-limit": "^8.7.5",
@@ -20,7 +19,6 @@
     "nodemailer": "^10.6.2"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.5",
     "@types/nodemailer": "^8.0.2",
