@@ -5,12 +5,12 @@
       "root": "backend",
       "framework": "express",
       "entrypoint": "src/index.ts",
-      "installCommand": "npm ci"
+      "installCommand": "if [ -f backend/package.json ]; then cd backend; fi && npm ci"
     },
     "frontend": {
       "root": "frontend",
       "framework": "vite",
-      "installCommand": "npm ci"
+      "installCommand": "if [ -f frontend/package.json ]; then cd frontend; fi && npm ci"
     }
   },
   "rewrites": [
