@@ -17,6 +17,16 @@ Requirements: Node.js 22+ and a MongoDB Atlas database.
 
 Never commit `.env` files or service-account credentials. Firebase web configuration is public client configuration; Firebase Admin, SMTP, and AI credentials are server-only.
 
+## Vercel multi-service deployment
+
+Deploy the repository root as one Vercel project. [vercel.json](./vercel.json) defines the `backend` Express service from `backend/` (serverless entrypoint `src/vercel.ts`) and the `frontend` Vite service from `frontend/`. Vercel routes `/api/*` to Express and all other paths to the frontend; the backend receives the original `/api/...` path, matching its existing `app.use("/api", ...)` mount. The frontend service rewrites app routes to `index.html` for React Router deep links. The Vercel entrypoint exports the Express app and initializes MongoDB and relationship backfills once per warm function instance; local development continues to use `src/server.ts`.
+
+The browser uses same-origin `/api` requests by default. `VITE_API_BASE_URL` is optional; if configured on Vercel, set it to `/api`, not a localhost URL. Local Vite development proxies `/api` to `http://localhost:4000`. The browser's request is public ingress through the shared rewrite, not a private server-to-server call, so no service binding is needed. There are no backend-to-frontend or backend-to-backend Vercel calls in this repository. Only `/api/*` is routed to the backend; the existing `/health` endpoint is not exposed by the current rewrites.
+
+Configure these values in Vercel's backend service environment (never commit secrets): `MONGODB_URI`, `DB_NAME`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `CLIENT_URL`, and `GEMINI_API_KEY`. Also set `NVIDIA_API_KEY` if Nemotron is needed for the legacy teacher message-rewrite action, plus SMTP and school-admin settings used by the existing features. The frontend service needs `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID`. Set `CLIENT_URL` and `AUTH_ACTION_CONTINUE_URL` to the canonical deployment origin and an allowed Firebase action URL; add the Vercel/custom domain to Firebase Authorized Domains. Set environment variables for Preview and Production separately as appropriate.
+
+Vercel services documentation: https://vercel.com/docs/services. The configuration has not been deployed or verified against a linked Vercel project; validate it with `vercel dev` and a Preview deployment after setting the required environment variables.
+
 ## Registration and administrator provisioning
 
 Public registration offers Student, Teacher, and Parent request types. The authoritative role is always set by the backend: teacher and parent requests remain pending, and student admission follows `STUDENT_REGISTRATION_POLICY` (`pending` by default; `active` enables automatic student admission). All protected API routes require a verified Firebase email and an active MongoDB profile. Pending, rejected, and suspended accounts cannot access school APIs.

@@ -1,10 +1,11 @@
 import { auth } from "./firebase";
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL;
+const baseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || "/api").replace(/\/+$/, "");
 
 export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = await auth.currentUser?.getIdToken();
-  const response = await fetch(`${baseUrl}${path}`, {
+  const apiPath = path.startsWith("/") ? path : `/${path}`;
+  const response = await fetch(`${baseUrl}${apiPath}`, {
     ...options,
     headers: {
       "content-type": "application/json",
